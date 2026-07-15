@@ -9,9 +9,6 @@ from datetime import datetime
 import model
 app = FastAPI()
 Base.metadata.create_all(bind = engine)
-app.include_router(student_router)
-app.include_router(enrollment_router)
-
 
 def create_response(
         status_code:int,
@@ -41,11 +38,22 @@ def request_validation_handler(request:Request,exc:RequestValidationError):
         path=request.url.path
     )
 
-@app.exception_handler(Exception)
-def http_exception_handler(request:Request,exc:Exception):
-    print(f"[INTERNAL SERVER ERROR] Path: {request.url.path} | {str(exc)}")
+@app.exception_handler(HTTPException)
+def http_exception_handler(request:Request,exc:HTTPException):
     return create_response(
         status_code=exc.status_code,
         message=exc.detail,
         path = request.url.path
     )
+
+@app.exception_handler(Exception)
+def exception_handler(request:Request,exc:Exception):
+    print(f"[INTERNAL SERVER ERROR] Path: {request.url.path} | {str(exc)}")
+    return create_response(
+        status_code=500,
+        message="Server gap loi, vui long thu lai sau",
+        path = request.url.path
+    )
+app.include_router(student_router)
+app.include_router(enrollment_router)
+
